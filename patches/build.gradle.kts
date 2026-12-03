@@ -10,17 +10,16 @@ plugins {
     alias(libs.plugins.animalsniffer)
 }
 
-group = "app.template"
+group = "fr.jakubiak"
 
 patches {
-    // TODO: Update this section with your project details.
     about {
-        name = "UserXYZ Patches"
-        description = "Patches for apps I like"
-        source = "git@github.com:UserXYZ/morphe-patches.git"
-        author = "Awesome dev"
+        name = "jakubiakfr Patches"
+        description = "Patches for the reMarkable mobile app"
+        source = "git@github.com:jakubiakfr/morphe_patches.git"
+        author = "jakubiakfr"
         contact = "na"
-        website = "na"
+        website = "https://github.com/jakubiakfr/morphe_patches"
         license = "GPLv3"
     }
 }

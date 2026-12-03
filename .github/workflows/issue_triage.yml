@@ -1,6 +1,6 @@
 name: Issue triage
 
-# AI issue triage using OpenRouter. See the "AI issue triage" section of the README.
+# AI issue triage using OpenRouter. Needs the OPENROUTER_API_KEY repository secret.
 # To turn it off: Actions tab > Issue triage > "..." menu > Disable workflow.
 
 on:

@@ -1,4 +1,4 @@
-rootProject.name = "morphe-patches-template"
+rootProject.name = "jakubiakfr-patches"
 
 pluginManagement {
     repositories {

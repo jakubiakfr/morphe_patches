@@ -132,3 +132,14 @@ node_modules/
 # Ignore IDEA files
 .idea/
 local.properties
+
+### This project
+# Copyrighted app packages, extracted libraries, and secrets never belong in the repository
+*.xapk
+*.apkm
+*.apks
+*.so
+*pat*.txt
+*.keystore
+# Python caches of the helper scripts
+__pycache__/
