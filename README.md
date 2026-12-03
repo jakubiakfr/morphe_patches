@@ -23,7 +23,11 @@ only, no part of the app. You supply your own copy of the app.
 ## 🩹 Patches list
 
 <!-- PATCHES_START -->
-No patches released yet.
+> **[v1.0.0-dev.1](https://github.com/jakubiakfr/morphe_patches/releases/tag/v1.0.0-dev.1)**&nbsp;&nbsp;&middot;&nbsp;&nbsp;`dev`&nbsp;&nbsp;&middot;&nbsp;&nbsp;**6 patches** across **1 app**&nbsp;&nbsp;&middot;&nbsp;&nbsp;[Full details](PATCHES.md)
+
+| # | App | Patches | Version | Package |
+|---|---|---|---|---|
+| 1 | [**reMarkable**](PATCHES.md#remarkable-comremarkablemobile) | 6 | `3.29.1` | [`com.remarkable.mobile`](https://play.google.com/store/apps/details?id=com.remarkable.mobile) |
 <!-- PATCHES_END -->
 
 ## 📲 Installing
