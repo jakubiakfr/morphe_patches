@@ -28,7 +28,70 @@ patches {
 // generatePatchesList task but never bundled into the APK.
 val patchListGeneratorClasspath = configurations.create("patchListGeneratorClasspath")
 
+// ---- Native library of the "Custom cloud server" patch ----
+
+// ShadowHook ships prebuilt in its AAR, together with its header.
+val shadowhook = configurations.create("shadowhook") { isTransitive = false }
+
+val unpackShadowhook = tasks.register<Sync>("unpackShadowhook") {
+    from(shadowhook.elements.map { files -> files.map { zipTree(it) } })
+    into(layout.buildDirectory.dir("shadowhook"))
+}
+
+val buildNative = tasks.register<Exec>("buildNative") {
+    description = "Compiles librmcloud.so with the Android NDK and collects the libraries to bundle."
+
+    // Newest installed NDK, unless ANDROID_NDK_HOME names one. GitHub runners provide both.
+    val sdk = providers.environmentVariable("ANDROID_HOME")
+    val ndk = providers.environmentVariable("ANDROID_NDK_HOME").orElse(
+        sdk.map { home ->
+            File(home, "ndk").listFiles().orEmpty()
+                .maxByOrNull { it.name.substringBefore('.').toIntOrNull() ?: 0 }
+                ?.absolutePath ?: throw GradleException("No Android NDK in $home/ndk")
+        },
+    )
+    val source = rootProject.file("native/rmcloud/rmcloud.cpp")
+    val hook = layout.buildDirectory.dir("shadowhook")
+    val output = layout.buildDirectory.dir("native")
+    val libraries = output.map { it.dir("rmcloud/arm64-v8a") }
+
+    dependsOn(unpackShadowhook)
+    val notices = rootProject.file("THIRD_PARTY_NOTICES.md")
+
+    inputs.file(source)
+    inputs.file(notices)
+    inputs.dir(hook)
+    inputs.property("ndk", ndk)
+    outputs.dir(output)
+
+    executable = "sh"
+    doFirst {
+        val toolchain = File(ndk.get(), "toolchains/llvm/prebuilt").listFiles()!!.single()
+        val target = libraries.get().asFile.apply { mkdirs() }
+        notices.copyTo(target.parentFile.resolve("THIRD_PARTY_NOTICES.md"), overwrite = true)
+        val module = hook.get().asFile.resolve("prefab/modules/shadowhook")
+        val jni = hook.get().asFile.resolve("jni/arm64-v8a")
+        listOf("libshadowhook.so", "libshadowhook_nothing.so").forEach {
+            jni.resolve(it).copyTo(target.resolve(it), overwrite = true)
+        }
+        args(
+            "-c", "exec \"\$0\" \"\$@\"",
+            toolchain.resolve("bin/aarch64-linux-android30-clang++").absolutePath,
+            "-std=c++17", "-O2", "-fPIC", "-shared", "-Wall", "-Werror",
+            "-fvisibility=hidden", "-static-libstdc++",
+            "-Wl,-soname,librmcloud.so", "-Wl,-z,max-page-size=16384", "-Wl,--no-undefined", "-s",
+            "-I", module.resolve("include").absolutePath,
+            source.absolutePath,
+            "-o", target.resolve("librmcloud.so").absolutePath,
+            "-L", jni.absolutePath, "-lshadowhook", "-llog",
+        )
+    }
+}
+
+sourceSets.main { resources.srcDir(buildNative) }
+
 dependencies {
+    shadowhook("com.bytedance.android:shadowhook:2.0.1@aar")
     compileOnly(libs.gson)
     patchListGeneratorClasspath(libs.gson)
 
